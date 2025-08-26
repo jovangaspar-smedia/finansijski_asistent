@@ -1,0 +1,2 @@
+# Finansijski Savetnik FastAPI Application
+
