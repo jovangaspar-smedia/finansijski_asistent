@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Finansijski Savetnik</title>
+    
+    <!-- HTMX -->
+    <script src="https://unpkg.com/htmx.org@1.9.10"></script>
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="css/style.css">
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <!-- Loading Spinner -->
+    <div id="loading" class="loading hidden">
+        <div class="spinner"></div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">
+                <i class="fas fa-chart-line"></i>
+                <span>Finansijski Savetnik</span>
+            </div>
+            
+            <div class="nav-buttons" id="nav-buttons">
+                <!-- Login/Register buttons (shown when not logged in) -->
+                <div id="auth-buttons" class="flex gap-2">
+                    <button onclick="showLoginModal()" class="btn btn-primary">
+                        <i class="fas fa-sign-in-alt"></i>Prijava
+                    </button>
+                    <button onclick="showRegisterModal()" class="btn btn-secondary">
+                        <i class="fas fa-user-plus"></i>Registracija
+                    </button>
+                </div>
+                
+                <!-- User menu (shown when logged in) -->
+                <div id="user-menu" class="hidden flex items-center gap-4">
+                    <span id="user-name"></span>
+                    <button onclick="logout()" class="btn btn-danger">
+                        <i class="fas fa-sign-out-alt"></i>Odjava
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="container">
+        <!-- Welcome Section (shown when not logged in) -->
+        <div id="welcome-section" class="text-center">
+            <h1 class="auth-title">
+                Dobrodošli u Finansijski Savetnik
+            </h1>
+            <p class="mb-4" style="font-size: 1.2rem; color: var(--black);">
+                Vaš AI asistent za finansijsko planiranje, analizu dokumenata i kreiranje grafikona
+            </p>
+            <div class="cards-grid">
+                <div class="card">
+                    <div class="card-body">
+                        <i class="fas fa-robot" style="font-size: 3rem; color: var(--primary-blue); margin-bottom: 1rem;"></i>
+                        <h3 style="font-size: 1.2rem; font-weight: bold; margin-bottom: 0.5rem;">AI Savetnik</h3>
+                        <p>Dobijte personalizovane finansijske savete od našeg AI asistenta</p>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-body">
+                        <i class="fas fa-file-alt" style="font-size: 3rem; color: var(--yellow); margin-bottom: 1rem;"></i>
+                        <h3 style="font-size: 1.2rem; font-weight: bold; margin-bottom: 0.5rem;">Analiza Dokumenata</h3>
+                        <p>Analizirajte PDF, Excel i Word dokumente sa AI pomoći</p>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-body">
+                        <i class="fas fa-chart-bar" style="font-size: 3rem; color: var(--primary-blue); margin-bottom: 1rem;"></i>
+                        <h3 style="font-size: 1.2rem; font-weight: bold; margin-bottom: 0.5rem;">Grafikoni</h3>
+                        <p>Kreirajte interaktivne grafikone i dashboard-e</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dashboard (shown when logged in) -->
+        <div id="dashboard" class="hidden">
+            <!-- Quick Stats -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="flex items-center">
+                        <i class="fas fa-file-alt" style="font-size: 2rem; color: var(--primary-blue); margin-right: 1rem;"></i>
+                        <div>
+                            <h3>Dokumenti</h3>
+                            <div class="number" id="doc-count">0</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="flex items-center">
+                        <i class="fas fa-chart-line" style="font-size: 2rem; color: var(--yellow); margin-right: 1rem;"></i>
+                        <div>
+                            <h3>Grafikoni</h3>
+                            <div class="number" id="chart-count">0</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="flex items-center">
+                        <i class="fas fa-receipt" style="font-size: 2rem; color: var(--primary-blue); margin-right: 1rem;"></i>
+                        <div>
+                            <h3>Fakture</h3>
+                            <div class="number" id="invoice-count">0</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="flex items-center">
+                        <i class="fas fa-comments" style="font-size: 2rem; color: var(--yellow); margin-right: 1rem;"></i>
+                        <div>
+                            <h3>Konverzacije</h3>
+                            <div class="number" id="conv-count">0</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Tabs -->
+            <div class="dashboard">
+                <div class="dashboard-header">
+                    <h2 class="dashboard-title">Dashboard</h2>
+                </div>
+                <div class="tabs">
+                    <button onclick="showTab('chat')" class="tab-button active">
+                        <i class="fas fa-comments"></i>Chat sa AI
+                    </button>
+                    <button onclick="showTab('documents')" class="tab-button">
+                        <i class="fas fa-file-alt"></i>Dokumenti
+                    </button>
+                    <button onclick="showTab('charts')" class="tab-button">
+                        <i class="fas fa-chart-bar"></i>Grafikoni
+                    </button>
+                    <button onclick="showTab('invoices')" class="tab-button">
+                        <i class="fas fa-receipt"></i>Fakture
+                    </button>
+                    <button onclick="showTab('agents')" class="tab-button">
+                        <i class="fas fa-robot"></i>Agenti
+                    </button>
+                </div>
+
+                <!-- Tab Content -->
+                <div>
+                    <!-- Chat Tab -->
+                    <div id="chat-tab" class="tab-content active">
+                        <div class="chat-container">
+                            <!-- Chat History -->
+                            <div class="chat-sidebar">
+                                <h3 style="font-size: 1.2rem; font-weight: bold; margin-bottom: 1rem;">Konverzacije</h3>
+                                <div id="conversations-list">
+                                    <!-- Conversations will be loaded here -->
+                                </div>
+                                <button onclick="startNewConversation()" class="btn btn-primary" style="width: 100%; margin-top: 1rem;">
+                                    <i class="fas fa-plus"></i>Nova konverzacija
+                                </button>
+                            </div>
+                            
+                            <!-- Chat Messages -->
+                            <div class="chat-messages">
+                                <div id="chat-messages" class="messages-area">
+                                    <!-- Messages will be loaded here -->
+                                </div>
+                                
+                                <!-- Message Input -->
+                                <div class="message-input">
+                                    <input type="text" id="message-input" placeholder="Unesite vaše pitanje...">
+                                    <button onclick="sendMessage()" class="btn btn-primary">
+                                        <i class="fas fa-paper-plane"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Documents Tab -->
+                    <div id="documents-tab" class="tab-content hidden">
+                        <div class="flex justify-between items-center mb-4">
+                            <h3 style="font-size: 1.5rem; font-weight: bold;">Moji Dokumenti</h3>
+                            <button onclick="showUploadModal()" class="btn btn-primary">
+                                <i class="fas fa-upload"></i>Upload Dokumenta
+                            </button>
+                        </div>
+                        
+                        <div id="documents-list" class="cards-grid">
+                            <!-- Documents will be loaded here -->
+                        </div>
+                    </div>
+
+                    <!-- Charts Tab -->
+                    <div id="charts-tab" class="tab-content hidden">
+                        <div class="flex justify-between items-center mb-4">
+                            <h3 style="font-size: 1.5rem; font-weight: bold;">Moji Grafikoni</h3>
+                            <button onclick="showChartModal()" class="btn btn-secondary">
+                                <i class="fas fa-plus"></i>Novi Grafikon
+                            </button>
+                        </div>
+                        
+                        <div id="charts-list" class="cards-grid">
+                            <!-- Charts will be loaded here -->
+                        </div>
+                    </div>
+
+                    <!-- Invoices Tab -->
+                    <div id="invoices-tab" class="tab-content hidden">
+                        <div class="flex justify-between items-center mb-4">
+                            <h3 style="font-size: 1.5rem; font-weight: bold;">Moje Fakture</h3>
+                            <button onclick="showInvoiceModal()" class="btn btn-secondary">
+                                <i class="fas fa-plus"></i>Nova Faktura
+                            </button>
+                        </div>
+                        
+                        <div id="invoices-list" class="cards-grid">
+                            <!-- Invoices will be loaded here -->
+                        </div>
+                    </div>
+
+                    <!-- Agents Tab -->
+                    <div id="agents-tab" class="tab-content hidden">
+                        <h3 style="font-size: 1.5rem; font-weight: bold; margin-bottom: 1.5rem;">AI Agenti</h3>
+                        <div class="cards-grid">
+                            <div class="card">
+                                <div class="card-body">
+                                    <i class="fas fa-chart-pie" style="font-size: 3rem; color: var(--primary-blue); margin-bottom: 1rem;"></i>
+                                    <h4 style="font-size: 1.2rem; font-weight: bold; margin-bottom: 0.5rem;">Finansijski Savetnik</h4>
+                                    <p style="margin-bottom: 1rem;">Opšti finansijski saveti i planiranje</p>
+                                    <button onclick="invokeAgent('financial_advisor')" class="btn btn-primary" style="width: 100%;">
+                                        Pozovi Agent
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <div class="card">
+                                <div class="card-body">
+                                    <i class="fas fa-file-search" style="font-size: 3rem; color: var(--yellow); margin-bottom: 1rem;"></i>
+                                    <h4 style="font-size: 1.2rem; font-weight: bold; margin-bottom: 0.5rem;">Analitičar Dokumenata</h4>
+                                    <p style="margin-bottom: 1rem;">Analiza finansijskih dokumenata</p>
+                                    <button onclick="invokeAgent('document_analyzer')" class="btn btn-secondary" style="width: 100%;">
+                                        Pozovi Agent
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <div class="card">
+                                <div class="card-body">
+                                    <i class="fas fa-calculator" style="font-size: 3rem; color: var(--primary-blue); margin-bottom: 1rem;"></i>
+                                    <h4 style="font-size: 1.2rem; font-weight: bold; margin-bottom: 0.5rem;">Planer Budžeta</h4>
+                                    <p style="margin-bottom: 1rem;">Kreiranje i upravljanje budžetom</p>
+                                    <button onclick="invokeAgent('budget_planner')" class="btn btn-primary" style="width: 100%;">
+                                        Pozovi Agent
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <div class="card">
+                                <div class="card-body">
+                                    <i class="fas fa-chart-line" style="font-size: 3rem; color: var(--yellow); margin-bottom: 1rem;"></i>
+                                    <h4 style="font-size: 1.2rem; font-weight: bold; margin-bottom: 0.5rem;">Investicioni Savetnik</h4>
+                                    <p style="margin-bottom: 1rem;">Preporuke za investiranje</p>
+                                    <button onclick="invokeAgent('investment_advisor')" class="btn btn-secondary" style="width: 100%;">
+                                        Pozovi Agent
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <div class="card">
+                                <div class="card-body">
+                                    <i class="fas fa-percentage" style="font-size: 3rem; color: var(--primary-blue); margin-bottom: 1rem;"></i>
+                                    <h4 style="font-size: 1.2rem; font-weight: bold; margin-bottom: 0.5rem;">Poreski Savetnik</h4>
+                                    <p style="margin-bottom: 1rem;">Optimizacija poreskih obaveza</p>
+                                    <button onclick="invokeAgent('tax_consultant')" class="btn btn-primary" style="width: 100%;">
+                                        Pozovi Agent
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <div class="card">
+                                <div class="card-body">
+                                    <i class="fas fa-shield-alt" style="font-size: 3rem; color: var(--yellow); margin-bottom: 1rem;"></i>
+                                    <h4 style="font-size: 1.2rem; font-weight: bold; margin-bottom: 0.5rem;">Procenitelj Rizika</h4>
+                                    <p style="margin-bottom: 1rem;">Procena finansijskih rizika</p>
+                                    <button onclick="invokeAgent('risk_assessor')" class="btn btn-secondary" style="width: 100%;">
+                                        Pozovi Agent
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Modals -->
+    
+    <!-- Login Modal -->
+    <div id="login-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Prijava</h2>
+                <button class="modal-close" onclick="hideLoginModal()">&times;</button>
+            </div>
+            <form hx-post="/api/v1/auth/login" hx-target="#login-result" hx-swap="innerHTML">
+                <div class="form-group">
+                    <label class="form-label">Email</label>
+                    <input type="email" name="username" required class="form-input">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Lozinka</label>
+                    <input type="password" name="password" required class="form-input">
+                </div>
+                <div id="login-result"></div>
+                <div class="flex gap-4">
+                    <button type="submit" class="btn btn-primary" style="flex: 1;">
+                        Prijavi se
+                    </button>
+                    <button type="button" onclick="hideLoginModal()" class="btn" style="flex: 1; background-color: var(--border-gray); color: var(--black);">
+                        Otkaži
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Register Modal -->
+    <div id="register-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Registracija</h2>
+                <button class="modal-close" onclick="hideRegisterModal()">&times;</button>
+            </div>
+            <form hx-post="/api/v1/auth/register" hx-target="#register-result" hx-swap="innerHTML">
+                <div class="form-group">
+                    <label class="form-label">Ime i Prezime</label>
+                    <input type="text" name="full_name" required class="form-input">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Korisničko Ime</label>
+                    <input type="text" name="username" required class="form-input">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Email</label>
+                    <input type="email" name="email" required class="form-input">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Lozinka</label>
+                    <input type="password" name="password" required class="form-input">
+                </div>
+                <div id="register-result"></div>
+                <div class="flex gap-4">
+                    <button type="submit" class="btn btn-secondary" style="flex: 1;">
+                        Registruj se
+                    </button>
+                    <button type="button" onclick="hideRegisterModal()" class="btn" style="flex: 1; background-color: var(--border-gray); color: var(--black);">
+                        Otkaži
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Upload Document Modal -->
+    <div id="upload-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Upload Dokumenta</h2>
+                <button class="modal-close" onclick="hideUploadModal()">&times;</button>
+            </div>
+            <form hx-post="/api/v1/documents/upload" hx-encoding="multipart/form-data" hx-target="#upload-result" hx-swap="innerHTML">
+                <div class="form-group">
+                    <label class="form-label">Naslov (opciono)</label>
+                    <input type="text" name="title" class="form-input">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Fajl</label>
+                    <input type="file" name="file" required accept=".pdf,.doc,.docx,.txt,.csv,.xlsx,.xls" class="form-input">
+                    <p style="font-size: 0.875rem; color: var(--black); margin-top: 0.25rem;">Podržani formati: PDF, DOC, DOCX, TXT, CSV, Excel</p>
+                </div>
+                <div id="upload-result"></div>
+                <div class="flex gap-4">
+                    <button type="submit" class="btn btn-primary" style="flex: 1;">
+                        Upload
+                    </button>
+                    <button type="button" onclick="hideUploadModal()" class="btn" style="flex: 1; background-color: var(--border-gray); color: var(--black);">
+                        Otkaži
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Chart Modal -->
+    <div id="chart-modal" class="modal">
+        <div class="modal-content" style="max-width: 600px;">
+            <div class="modal-header">
+                <h2 class="modal-title">Novi Grafikon</h2>
+                <button class="modal-close" onclick="hideChartModal()">&times;</button>
+            </div>
+            <form id="chart-form">
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
+                    <div class="form-group">
+                        <label class="form-label">Naslov</label>
+                        <input type="text" id="chart-title" required class="form-input">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Tip Grafikona</label>
+                        <select id="chart-type" required class="form-input form-select">
+                            <option value="bar">Stubičasti</option>
+                            <option value="line">Linijski</option>
+                            <option value="pie">Kružni</option>
+                            <option value="scatter">Rasipni</option>
+                            <option value="histogram">Histogram</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Podaci (JSON format)</label>
+                    <textarea id="chart-data" rows="6" required placeholder='{"x": ["Jan", "Feb", "Mar"], "y": [100, 150, 200]}' class="form-input form-textarea"></textarea>
+                </div>
+                <div id="chart-result"></div>
+                <div class="flex gap-4">
+                    <button type="button" onclick="createChart()" class="btn btn-secondary" style="flex: 1;">
+                        Kreiraj Grafikon
+                    </button>
+                    <button type="button" onclick="hideChartModal()" class="btn" style="flex: 1; background-color: var(--border-gray); color: var(--black);">
+                        Otkaži
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Invoice Modal -->
+    <div id="invoice-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Nova Faktura</h2>
+                <button class="modal-close" onclick="hideInvoiceModal()">&times;</button>
+            </div>
+            <form id="invoice-form">
+                <div class="form-group">
+                    <label class="form-label">Ime Klijenta</label>
+                    <input type="text" id="client-name" required class="form-input">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Email Klijenta</label>
+                    <input type="email" id="client-email" required class="form-input">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Iznos</label>
+                    <input type="number" id="invoice-amount" step="0.01" required class="form-input">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Valuta</label>
+                    <select id="invoice-currency" required class="form-input form-select">
+                        <option value="RSD">RSD</option>
+                        <option value="EUR">EUR</option>
+                        <option value="USD">USD</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Opis</label>
+                    <textarea id="invoice-description" rows="3" required class="form-input form-textarea"></textarea>
+                </div>
+                <div id="invoice-result"></div>
+                <div class="flex gap-4">
+                    <button type="button" onclick="createInvoice()" class="btn btn-secondary" style="flex: 1;">
+                        Kreiraj Fakturu
+                    </button>
+                    <button type="button" onclick="hideInvoiceModal()" class="btn" style="flex: 1; background-color: var(--border-gray); color: var(--black);">
+                        Otkaži
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- JavaScript -->
+    <script src="js/app.js"></script>
+</body>
+</html>

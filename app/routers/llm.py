@@ -172,3 +172,4 @@ async def summarize_conversation(
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Greška pri sažimanju konverzacije: {str(e)}")
 
+

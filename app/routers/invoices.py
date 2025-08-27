@@ -128,3 +128,4 @@ def download_invoice_pdf(
     # For now, return the path
     return {"pdf_path": invoice.pdf_path}
 
+

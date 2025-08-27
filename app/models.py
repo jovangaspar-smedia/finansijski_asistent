@@ -95,3 +95,4 @@ class Chart(Base):
     # Relationships
     user = relationship("User")
 
+

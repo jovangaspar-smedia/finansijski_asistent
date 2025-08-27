@@ -174,3 +174,4 @@ async def risk_assessor(
     else:
         raise HTTPException(status_code=400, detail=result.get("error", "Greška pri proceni rizika"))
 
+

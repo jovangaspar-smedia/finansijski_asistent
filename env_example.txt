@@ -1,0 +1,23 @@
+# Database
+DATABASE_URL=postgresql://user:password@localhost/finansijski_savetnik
+SECRET_KEY=your-secret-key-here
+ALGORITHM=HS256
+ACCESS_TOKEN_EXPIRE_MINUTES=30
+
+# OpenAI
+OPENAI_API_KEY=your-openai-api-key-here
+
+# Email
+SMTP_SERVER=smtp.gmail.com
+SMTP_PORT=587
+SMTP_USERNAME=your-email@gmail.com
+SMTP_PASSWORD=your-app-password
+
+# Redis
+REDIS_URL=redis://localhost:6379
+
+# File Storage
+UPLOAD_DIR=uploads
+TEMP_DIR=temp
+
+

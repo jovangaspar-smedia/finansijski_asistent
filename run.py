@@ -4,11 +4,9 @@ from app.main import app
 from app.config import settings
 
 if __name__ == "__main__":
-    # Učitaj environment varijable
     from dotenv import load_dotenv
     load_dotenv("config.env")
     
-    # Konfiguracija servera iz environment varijabli
     host = os.getenv("HOST", "0.0.0.0")
     port = int(os.getenv("PORT", "8000"))
     

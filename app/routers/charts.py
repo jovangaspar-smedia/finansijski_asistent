@@ -152,3 +152,4 @@ def create_quick_chart(
     except Exception as e:
         raise HTTPException(status_code=400, detail=str(e))
 
+
